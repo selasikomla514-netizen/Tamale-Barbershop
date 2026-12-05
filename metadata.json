@@ -1,0 +1,6 @@
+{
+  "name": "Tamale Barbershop",
+  "description": "Mobile-first barbershop website for Tamale, Ghana with GH₵ service pricing, photo gallery, Google Maps directions, WhatsApp-only booking, and owner admin settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

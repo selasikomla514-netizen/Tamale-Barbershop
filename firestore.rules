@@ -1,0 +1,202 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryOwner() {
+      return isVerified() && request.auth.token.email == 'selasikomla514@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryOwner() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprints
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'businessName', 'locationSummary', 'address', 'phone', 'whatsappNumber',
+          'email', 'weekdayHours', 'sundayHours', 'aboutIntro', 'missionStatement',
+          'mapLat', 'mapLng', 'hasExactAddress', 'instagramUrl', 'facebookUrl',
+          'tiktokUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'businessName', 'locationSummary', 'address', 'phone', 'whatsappNumber',
+          'email', 'weekdayHours', 'sundayHours', 'aboutIntro', 'missionStatement',
+          'mapLat', 'mapLng', 'hasExactAddress', 'instagramUrl', 'facebookUrl',
+          'tiktokUrl', 'updatedAt'
+        ])
+        && data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 120
+        && data.locationSummary is string && data.locationSummary.size() >= 1 && data.locationSummary.size() <= 120
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 240
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 5 && data.whatsappNumber.size() <= 30 && data.whatsappNumber.matches('^[0-9]+$')
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.weekdayHours is string && data.weekdayHours.size() >= 1 && data.weekdayHours.size() <= 120
+        && data.sundayHours is string && data.sundayHours.size() >= 1 && data.sundayHours.size() <= 120
+        && data.aboutIntro is string && data.aboutIntro.size() >= 1 && data.aboutIntro.size() <= 1200
+        && data.missionStatement is string && data.missionStatement.size() >= 1 && data.missionStatement.size() <= 400
+        && data.mapLat is number && data.mapLat >= -90 && data.mapLat <= 90
+        && data.mapLng is number && data.mapLng >= -180 && data.mapLng <= 180
+        && data.hasExactAddress is bool
+        && data.instagramUrl is string && data.instagramUrl.size() <= 300
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.tiktokUrl is string && data.tiktokUrl.size() <= 300
+        && data.updatedAt == request.time;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['name', 'description', 'priceGhs', 'imageUrl', 'visible', 'isPopular', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'description', 'priceGhs', 'imageUrl', 'visible', 'isPopular', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.priceGhs is number && data.priceGhs >= 0 && data.priceGhs <= 100000
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 700000
+        && data.visible is bool
+        && data.isPopular is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt == request.time;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'category', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'category', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 700000
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBarber(data) {
+      return data.keys().hasAll(['name', 'specialty', 'bio', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'specialty', 'bio', 'imageUrl', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.specialty is string && data.specialty.size() >= 1 && data.specialty.size() <= 140
+        && data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 350
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 700000
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt == request.time;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['customerName', 'reviewText', 'rating', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['customerName', 'reviewText', 'rating', 'sortOrder', 'updatedAt'])
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100
+        && data.reviewText is string && data.reviewText.size() >= 1 && data.reviewText.size() <= 400
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.role == 'owner'
+        && data.createdAt == request.time;
+    }
+
+    // Connection test probe
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Site configuration (single document 'main')
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isValidId(configId) && configId == 'main' && isAdmin() && isValidSiteConfig(incoming());
+      allow update: if isValidId(configId) && configId == 'main' && isAdmin() && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'businessName', 'locationSummary', 'address', 'phone', 'whatsappNumber',
+          'email', 'weekdayHours', 'sundayHours', 'aboutIntro', 'missionStatement',
+          'mapLat', 'mapLng', 'hasExactAddress', 'instagramUrl', 'facebookUrl',
+          'tiktokUrl', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Barbering services
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isValidId(serviceId) && isAdmin() && isValidService(incoming());
+      allow update: if isValidId(serviceId) && isAdmin() && isValidService(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'priceGhs', 'imageUrl', 'visible', 'isPopular', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Gallery items
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming());
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'imageUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Barber profiles
+    match /barbers/{barberId} {
+      allow get: if isValidId(barberId);
+      allow list: if resource.data.sortOrder >= 0;
+      allow create: if isValidId(barberId) && isAdmin() && isValidBarber(incoming());
+      allow update: if isValidId(barberId) && isAdmin() && isValidBarber(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'specialty', 'bio', 'imageUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(barberId) && isAdmin();
+    }
+
+    // Customer testimonials
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId);
+      allow list: if resource.data.rating >= 1 && resource.data.rating <= 5;
+      allow create: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming());
+      allow update: if isValidId(testimonialId) && isAdmin() && isValidTestimonial(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'reviewText', 'rating', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // Admin registry (owner only)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isPrimaryOwner());
+      allow list: if false;
+      allow create: if isValidId(adminId) && isPrimaryOwner() && isValidAdminDoc(incoming());
+      allow update: if isValidId(adminId) && isPrimaryOwner() && isValidAdminDoc(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'createdAt'])
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminId) && isPrimaryOwner();
+    }
+  }
+}

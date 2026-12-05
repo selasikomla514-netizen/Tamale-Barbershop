@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public storefront configuration and editable business details for the barbershop.",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the barbershop"
+        },
+        "locationSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "City and region summary shown in hero and previews"
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Physical address or location note in Tamale"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40,
+          "description": "Formatted business telephone number"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "pattern": "^[0-9]+$",
+          "description": "Digits-only WhatsApp number with country code"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Business email address"
+        },
+        "weekdayHours": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Monday to Saturday opening hours"
+        },
+        "sundayHours": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Sunday opening hours"
+        },
+        "aboutIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Short 3-4 line barbershop introduction"
+        },
+        "missionStatement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "One-sentence barbershop mission statement"
+        },
+        "mapLat": {
+          "type": "number",
+          "description": "Latitude for the barbershop map pin"
+        },
+        "mapLng": {
+          "type": "number",
+          "description": "Longitude for the barbershop map pin"
+        },
+        "hasExactAddress": {
+          "type": "boolean",
+          "description": "Whether the owner has configured an exact street address and coordinates"
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Instagram profile URL"
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Facebook page URL"
+        },
+        "tiktokUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "TikTok profile URL"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "businessName",
+        "locationSummary",
+        "address",
+        "phone",
+        "whatsappNumber",
+        "email",
+        "weekdayHours",
+        "sundayHours",
+        "aboutIntro",
+        "missionStatement",
+        "mapLat",
+        "mapLng",
+        "hasExactAddress",
+        "instagramUrl",
+        "facebookUrl",
+        "tiktokUrl",
+        "updatedAt"
+      ]
+    },
+    "BarberService": {
+      "title": "BarberService",
+      "description": "An individual barbering service offered at the shop.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "priceGhs": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700000
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "isPopular": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "priceGhs",
+        "imageUrl",
+        "visible",
+        "isPopular",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "A single photography showcase item in the barbershop gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700000
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "category", "imageUrl", "sortOrder", "updatedAt"]
+    },
+    "BarberProfile": {
+      "title": "BarberProfile",
+      "description": "An individual barber profile shown on the About Us page.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "specialty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700000
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "specialty", "bio", "imageUrl", "sortOrder", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A customer review displayed on the homepage.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reviewText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["customerName", "reviewText", "rating", "sortOrder", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized barbershop owner account record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable business settings document (configId = 'main'), writable only by verified owner admin."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/BarberService" },
+      "description": "Barbering services with GH₵ pricing and visibility control."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Independent gallery photography records."
+    },
+    "/barbers/{barberId}": {
+      "schema": { "$ref": "#/entities/BarberProfile" },
+      "description": "Individual barber profiles."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Customer testimonials shown on the homepage."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Owner/admin access control documents."
+    }
+  }
+}
